@@ -155,14 +155,14 @@ jobs:
 
       - name: Ejecutar Mayhem for API (Si MAYHEM_TOKEN o MAPI_TOKEN está configurado)
         if: env.MAYHEM_TOKEN != ''
-        timeout-minutes: 3
+        timeout-minutes: 5
         env:
           SKIP_MAPI_AUTO_UPDATE: "true"
         run: |
           curl -sSL https://app.mayhem.security/cli/mapi/linux-musl/latest/mapi -o /tmp/mapi
           chmod +x /tmp/mapi
           set +e
-          timeout --signal=INT --kill-after=10s 50s /tmp/mapi run \
+          timeout --signal=INT --kill-after=10s 120s /tmp/mapi run \
             juanesmartinezunicauca/mesalista/api \
             30sec \
             /tmp/openapi.json \
@@ -171,7 +171,6 @@ jobs:
             --selection-algorithm CoverageGuided \
             --concurrency 2 \
             --request-timeout 3s \
-            --no-replay \
             --disable-oauth2 \
             --disable-auth-mutations \
             --disable-github-report-comment \
