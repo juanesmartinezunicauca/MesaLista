@@ -39,7 +39,7 @@ jobs:
           PERF_P95_THRESHOLD_MS: "2000"
         run: |
           ARTILLERY_EXIT=0
-          npx artillery run performance/load-test.yml \
+          npx --yes artillery@2.0.34 run performance/load-test.yml \
             --target "${{ secrets.STAGING_URL }}" \
             --overrides '{"config":{"plugins":{"ensure":{"thresholds":[{"http.response_time.p95":2000}]}}}}' \
             --output performance/reports/backend-results.json || ARTILLERY_EXIT=$?
