@@ -9,7 +9,17 @@ const STANDARD_ERROR_RESPONSES: ReadonlyArray<readonly [string, string]> = [
   ['404', 'Recurso solicitado no encontrado.'],
   ['409', 'Conflicto de estado, unicidad o concurrencia transaccional.'],
   ['429', 'Límite de peticiones excedido (rate limiting).'],
+  ['500', 'Error interno del servidor o de la base de datos (mensaje sanitizado).'],
 ];
+
+// Esquema no vacío para respuestas exitosas sin tipo declarado (objeto o arreglo JSON).
+// Un `schema: {}` es interpretado por Mayhem como "respuesta vacía" (CWE-573).
+const SUCCESS_JSON_SCHEMA = {
+  oneOf: [
+    { type: 'object', additionalProperties: true },
+    { type: 'array', items: { type: 'object', additionalProperties: true } },
+  ],
+};
 
 const ERROR_JSON_SCHEMA = {
   type: 'object',
@@ -55,7 +65,7 @@ export function enriquecerDocumentoOpenApi(document: OpenAPIObject): OpenAPIObje
           description: responses['200'].description || 'Recurso creado exitosamente.',
           content: {
             'application/json': {
-              schema: {},
+              schema: SUCCESS_JSON_SCHEMA,
             },
           },
         };
@@ -84,14 +94,18 @@ export function enriquecerDocumentoOpenApi(document: OpenAPIObject): OpenAPIObje
           const esError = statusCode.startsWith('4') || statusCode.startsWith('5');
           responseObj.content = {
             'application/json': {
-              schema: esError ? ERROR_JSON_SCHEMA : {},
+              schema: esError ? ERROR_JSON_SCHEMA : SUCCESS_JSON_SCHEMA,
             },
           };
-        } else if (
-          responseObj.content['application/json'] &&
-          !responseObj.content['application/json'].schema
-        ) {
-          responseObj.content['application/json'].schema = {};
+        } else {
+          const json = responseObj.content['application/json'];
+          const esError = statusCode.startsWith('4') || statusCode.startsWith('5');
+          if (
+            json &&
+            (!json.schema || (typeof json.schema === 'object' && Object.keys(json.schema).length === 0))
+          ) {
+            json.schema = esError ? ERROR_JSON_SCHEMA : SUCCESS_JSON_SCHEMA;
+          }
         }
       }
     }
