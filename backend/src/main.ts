@@ -52,6 +52,23 @@ async function bootstrap() {
     return false;
   };
 
+  // Blindaje contra números subnormales o no finitos (ej. 5e-324) que disparan fallos de serialización
+  const contieneNumeroSubnormal = (valor: unknown, profundidad = 0): boolean => {
+    if (profundidad > 12 || valor === null || valor === undefined) return false;
+    if (typeof valor === 'number') {
+      return !Number.isFinite(valor) || (valor !== 0 && Math.abs(valor) < 1e-6);
+    }
+    if (Array.isArray(valor)) {
+      return valor.some((item) => contieneNumeroSubnormal(item, profundidad + 1));
+    }
+    if (typeof valor === 'object') {
+      return Object.values(valor as Record<string, unknown>).some((v) =>
+        contieneNumeroSubnormal(v, profundidad + 1),
+      );
+    }
+    return false;
+  };
+
   app.use((req: any, res: any, next: any) => {
     if (
       contieneByteNulo(req.query) ||
@@ -62,6 +79,13 @@ async function bootstrap() {
         statusCode: HttpStatus.BAD_REQUEST,
         error: 'BadRequest',
         message: 'La petición contiene caracteres nulos o secuencias no permitidas.',
+      });
+    }
+    if (contieneNumeroSubnormal(req.body)) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        statusCode: HttpStatus.BAD_REQUEST,
+        error: 'BadRequest',
+        message: 'La petición contiene valores numéricos fuera de la precisión permitida.',
       });
     }
     next();

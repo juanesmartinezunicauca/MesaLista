@@ -35,7 +35,10 @@ export class UpdateProductoDto {
     example: 42000.0,
   })
   @IsOptional()
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'El precio de venta debe ser un número válido.' })
+  @IsNumber(
+    { allowNaN: false, allowInfinity: false },
+    { message: 'El precio de venta debe ser un número válido.' },
+  )
   @Min(0, { message: 'El precio de venta no puede ser negativo.' })
   @Max(99999999, { message: 'El precio de venta excede el límite permitido.' })
   precio_venta?: number;
@@ -45,7 +48,10 @@ export class UpdateProductoDto {
     example: 19500.0,
   })
   @IsOptional()
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'El costo debe ser un número válido.' })
+  @IsNumber(
+    { allowNaN: false, allowInfinity: false },
+    { message: 'El costo debe ser un número válido.' },
+  )
   @Min(0, { message: 'El costo no puede ser negativo.' })
   @Max(99999999, { message: 'El costo excede el límite permitido.' })
   costo?: number;
