@@ -67,11 +67,11 @@ Se entrega el 100% de los módulos comprometidos en operación integrada:
 | **Manual de Despliegue (Cloud, Docker y Local)** | [`docs/manual-despliegue.md`](./manual-despliegue.md) | ✅ Actualizado |
 | **Guía Rápida de Despliegue Cloud (Neon/Render/Vercel)** | [`GUIA_DESPLIEGUE.md`](../GUIA_DESPLIEGUE.md) | ✅ Actualizado |
 | **Matriz de Cumplimiento OWASP Top 10:2025** | [`OWASP_COMPLIANCE.md`](../OWASP_COMPLIANCE.md) | ✅ Actualizado |
-| **Reporte HTML Pruebas OWASP** | [`backend/reports/owasp-compliance/reporte-owasp-top10.html`](../backend/reports/owasp-compliance/reporte-owasp-top10.html) | ✅ Regenerado (25/25) |
+| **Reporte HTML Pruebas OWASP** | [Abrir en Línea](https://mesa-lista-virid.vercel.app/reports/owasp-compliance/reporte-owasp-top10.html) · [`backend/reports/owasp-compliance/reporte-owasp-top10.html`](../backend/reports/owasp-compliance/reporte-owasp-top10.html) | ✅ Regenerado (25/25) |
 | **Informe Técnico de Pruebas Fuzzy** | [`INFORME_TECNICO_FUZZY.md`](../INFORME_TECNICO_FUZZY.md) | ✅ Actualizado |
-| **Reporte HTML Pruebas Fuzzy** | [`backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html`](../backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html) | ✅ Regenerado (34/34) |
-| **Informe DAST OWASP ZAP + CVSS v3.1** | [`reports/INFORME_CVSS_OWASP_ZAP.md`](../reports/INFORME_CVSS_OWASP_ZAP.md) | ✅ Incluido |
-| **Reportes de Rendimiento (Artillery / Lighthouse)** | [`performance/reports/reporte-backend.html`](../performance/reports/reporte-backend.html) / [`reporte-frontend.html`](../performance/reports/reporte-frontend.html) | ✅ Incluido |
+| **Reporte HTML Pruebas Fuzzy** | [Abrir en Línea](https://mesa-lista-virid.vercel.app/reports/fuzzy-testing/reporte-pruebas-fuzzy.html) · [`backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html`](../backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html) | ✅ Regenerado (34/34) |
+| **Informe DAST OWASP ZAP + CVSS v3.1** | [`reports/INFORME_CVSS_OWASP_ZAP.md`](../reports/INFORME_CVSS_OWASP_ZAP.md) · [Reporte ZAP Online](https://mesa-lista-virid.vercel.app/reports/security/reporte-seguridad-zap-manual.html) | ✅ Incluido |
+| **Reportes de Rendimiento (Artillery / Lighthouse)** | [Backend Online](https://mesa-lista-virid.vercel.app/reports/performance/reporte-backend.html) · [Frontend Online](https://mesa-lista-virid.vercel.app/reports/performance/reporte-frontend.html) | ✅ Incluido |
 | **Despliegue Contenedorizado** | [`docker-compose.yml`](../docker-compose.yml) | ✅ Incluido |
 | **Documento de Entrega y Acuerdos Finales** | [`docs/entrega-final-y-acuerdos.md`](./entrega-final-y-acuerdos.md) | ✅ Vigente |
 

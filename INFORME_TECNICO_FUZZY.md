@@ -5,7 +5,7 @@
 **Entorno:** NestJS 12 · Angular 22 · Node.js v24 · Jest 30 · Vitest 4 · fast-check 4 · TypeScript 6 · Prisma ORM 6 · PostgreSQL 16  
 **Resultado Suite Fuzzy:** **34/34 Pruebas Aprobadas (2 Test Suites: `fuzzy-testing.spec.ts` + `fast-check.fuzz.spec.ts`)**  
 **Resultado Consolidado Backend:** **318/318 Pruebas Aprobadas (28 Test Suites · 71.24% cobertura de líneas)**  
-**Evidencia HTML Regenerada:** [`reporte-pruebas-fuzzy.html`](./backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html)
+**Evidencia HTML en Línea:** [Abrir `reporte-pruebas-fuzzy.html` Online](https://mesa-lista-virid.vercel.app/reports/fuzzy-testing/reporte-pruebas-fuzzy.html) · ([Archivo fuente en GitHub](./backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html))
 
 ---
 

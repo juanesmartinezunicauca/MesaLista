@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporte de Rendimiento Backend — MesaLista</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1.25rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .status-banner {
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+    }
+    .status-pass {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .status-fail {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+    .card-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .card-value {
+      margin-top: 0.45rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-sub {
+      margin-top: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel h2 {
+      margin: 0 0 1rem;
+      font-size: 1.12rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .badge {
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .badge-ok { border-color: rgba(34, 197, 94, 0.35); color: var(--ok); }
+    .badge-warn { border-color: rgba(245, 158, 11, 0.35); color: var(--warn); }
+    .badge-err { border-color: rgba(239, 68, 68, 0.4); color: var(--err); }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.75rem 0.65rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td.num, th.num {
+      text-align: right;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--accent);
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-pass {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .pill-fail {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Reporte de Pruebas de Carga — Backend MesaLista</h1>
+        <p class="subtitle">
+          Generado el 12/11/2026, 5:56:26 p. m. · Duración efectiva: 29.4 s
+        </p>
+      </div>
+      <div class="status-banner status-pass">
+        UMBRALES SUPERADOS (PASS)
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-label">Total de Peticiones</div>
+        <div class="card-value">1.050</div>
+        <div class="card-sub">Solicitudes HTTP enviadas</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Rendimiento (RPS)</div>
+        <div class="card-value">46,0 req/s</div>
+        <div class="card-sub">Tasa promedio de peticiones</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Latencia Promedio</div>
+        <div class="card-value">18.3 ms</div>
+        <div class="card-sub">Mediana (p50): 2.0 ms</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Latencia p95</div>
+        <div class="card-value ok">4.0 ms</div>
+        <div class="card-sub">Umbral objetivo: &lt; 1000 ms</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Latencia p99</div>
+        <div class="card-value">162.4 ms</div>
+        <div class="card-sub">Máxima: 2204.0 ms</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Códigos HTTP 200 / 4xx / 5xx</div>
+        <div class="card-value" style="font-size: 1.25rem;">
+          <span class="ok">1.050</span> /
+          <span class="">0</span> /
+          <span class="ok">0</span>
+        </div>
+        <div class="card-sub">Errores de red/timeout: 0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Desglose de Códigos HTTP</h2>
+      <div class="badges">
+        <span class="badge badge-ok">2xx (Éxito): <strong>1.050</strong></span>
+        <span class="badge ">4xx (Cliente): <strong>0</strong></span>
+        <span class="badge badge-ok">5xx (Servidor): <strong>0</strong></span>
+        <span class="badge badge-ok">HTTP 200: <strong>1.050</strong></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Resultados por Endpoint</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th class="num">Peticiones</th>
+              <th class="num">2xx</th>
+              <th class="num">4xx</th>
+              <th class="num">5xx</th>
+              <th class="num">Mín</th>
+              <th class="num">Promedio</th>
+              <th class="num">p95</th>
+              <th class="num">p99</th>
+              <th class="num">Máx</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td class="mono">/api/v1/catalogo/categorias</td>
+                <td class="num">350</td>
+                <td class="num ok">350</td>
+                <td class="num ">0</td>
+                <td class="num ">0</td>
+                <td class="num">1.0 ms</td>
+                <td class="num">2.0 ms</td>
+                <td class="num ok"><strong>3.0 ms</strong></td>
+                <td class="num">13.1 ms</td>
+                <td class="num">59.0 ms</td>
+                <td>
+                  <span class="pill pill-pass">
+                    CUMPLE
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">/api/v1/catalogo/productos</td>
+                <td class="num">350</td>
+                <td class="num ok">350</td>
+                <td class="num ">0</td>
+                <td class="num ">0</td>
+                <td class="num">1.0 ms</td>
+                <td class="num">49.0 ms</td>
+                <td class="num ok"><strong>5.0 ms</strong></td>
+                <td class="num">1939.5 ms</td>
+                <td class="num">2204.0 ms</td>
+                <td>
+                  <span class="pill pill-pass">
+                    CUMPLE
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">/api/v1/domicilios/estado-servicio</td>
+                <td class="num">350</td>
+                <td class="num ok">350</td>
+                <td class="num ">0</td>
+                <td class="num ">0</td>
+                <td class="num">1.0 ms</td>
+                <td class="num">3.9 ms</td>
+                <td class="num ok"><strong>4.0 ms</strong></td>
+                <td class="num">67.4 ms</td>
+                <td class="num">72.0 ms</td>
+                <td>
+                  <span class="pill pill-pass">
+                    CUMPLE
+                  </span>
+                </td>
+              </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      MesaLista Performance Suite · Artillery Load Testing &amp; Node.js Report Generator
+    </footer>
+  </div>
+</body>
+</html>

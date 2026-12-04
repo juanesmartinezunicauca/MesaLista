@@ -10,9 +10,9 @@ dist/
 build/
 out-tsc/
 coverage/
-reports/
-backend/reports/
-performance/reports/
+!reports/
+!backend/reports/
+!performance/reports/
 .angular/
 *.tsbuildinfo
 
