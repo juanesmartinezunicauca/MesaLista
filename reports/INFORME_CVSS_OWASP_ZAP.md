@@ -16,7 +16,7 @@
 | **Modalidad de Prueba** | DAST Manual con Proxy Interceptor (Flujos de usuario, catálogo, auth y pedidos) |
 | **Estándar de Puntuación** | CVSS v3.1 (*Common Vulnerability Scoring System* — FIRST.org / NIST NVD) |
 | **Estándar de Clasificación** | OWASP Top 10:2025 / OWASP Top 10:2021 / CWE |
-| **Reporte Base** | `reports/reporte-seguridad-zap-manual.html` (28 tipos de alerta, 196 instancias analizadas) |
+| **Reporte Base** | [Abrir `reporte-seguridad-zap-manual.html` Online](https://mesa-lista-virid.vercel.app/reports/security/reporte-seguridad-zap-manual.html) (28 tipos de alerta, 196 instancias analizadas) |
 
 ---
 

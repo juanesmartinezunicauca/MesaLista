@@ -123,8 +123,8 @@ ticket = await this.googleClient.verifyIdToken({
 
 ### 📊 Métricas Cuantitativas Verificadas
 * **Batería OWASP Top 10 (2025):** ✅ **25/25 pruebas aprobadas (100%)** — `npm --prefix backend run test:owasp`.
-* **Reporte HTML Interactivo OWASP:** 📂 [`backend/reports/owasp-compliance/reporte-owasp-top10.html`](./backend/reports/owasp-compliance/reporte-owasp-top10.html).
-* **Batería Fuzzy / Property-Based (`fast-check` + mutaciones):** ✅ **34/34 pruebas aprobadas (2/2 suites)** — `npm --prefix backend run test:fuzz` ([`reporte-pruebas-fuzzy.html`](./backend/reports/fuzzy-testing/reporte-pruebas-fuzzy.html)).
+* **Reporte HTML Interactivo OWASP (En Línea):** 📂 [Abrir `reporte-owasp-top10.html` Online](https://mesa-lista-virid.vercel.app/reports/owasp-compliance/reporte-owasp-top10.html) · ([Fuente](./backend/reports/owasp-compliance/reporte-owasp-top10.html)).
+* **Batería Fuzzy / Property-Based (`fast-check` + mutaciones):** ✅ **34/34 pruebas aprobadas (2/2 suites)** — `npm --prefix backend run test:fuzz` ([Abrir `reporte-pruebas-fuzzy.html` Online](https://mesa-lista-virid.vercel.app/reports/fuzzy-testing/reporte-pruebas-fuzzy.html)).
 * **Suite Completa Backend (Jest 30):** ✅ **28/28 suites · 318/318 pruebas aprobadas** (Cobertura global: **70.40%** sentencias, **71.24%** líneas, **69.97%** funciones).
 * **Suite Completa Frontend (Vitest 4):** ✅ **18/18 archivos · 114/114 pruebas aprobadas**.
 * **Análisis Estático (`tsc`, `ngc`, `oxlint`):** ✅ **0 errores y 0 advertencias** (137 archivos backend + 89 archivos frontend).
