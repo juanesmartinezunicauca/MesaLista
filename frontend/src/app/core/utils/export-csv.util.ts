@@ -24,11 +24,13 @@ export function exportarACSV(
   // Encabezados
   lineas.push(encabezados.map((h) => `"${h.replace(/"/g, '""')}"`).join(','));
 
-  // Filas de datos
+  // Filas de datos (con protección contra inyección de fórmulas CSV CWE-1236)
   for (const fila of filas) {
     const filaFormateada = fila.map((val) => {
       if (val === null || val === undefined) return '""';
-      const str = String(val).replace(/"/g, '""');
+      const raw = String(val);
+      const seguro = typeof val === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      const str = seguro.replace(/"/g, '""');
       return `"${str}"`;
     });
     lineas.push(filaFormateada.join(','));

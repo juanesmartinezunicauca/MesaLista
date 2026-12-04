@@ -179,6 +179,7 @@ jobs:
             --ignore-endpoint ".* /api/v1/caja/reset-operacional" \
             --include-rule internal-server-error \
             --include-rule server-crash \
+            --include-rule invalid-response-specification \
             --include-rule sql-injection \
             --include-rule command-injection \
             --include-rule path-traversal \

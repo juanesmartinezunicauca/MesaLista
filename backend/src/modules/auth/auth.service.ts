@@ -136,7 +136,7 @@ export class AuthService {
     }
 
     if (payload.email_verified === false) {
-      this.logger.warn(`[SECURITY_AUDIT] Intento fallido de login Google: Correo no verificado '${payload.email}'.`);
+      this.logger.warn('[SECURITY_AUDIT] Intento fallido de login Google: Correo no verificado.');
       throw new UnauthorizedException(
         'El correo electrónico de tu cuenta Google no se encuentra verificado por Google.',
       );
@@ -149,9 +149,13 @@ export class AuthService {
       codigoInvitacion: googleDto.codigoInvitacion,
     });
 
+    const usuarioLog = String(usuario.usuario || usuario.id_usuario)
+      .replace(/[\r\n\t]+/g, ' ')
+      .slice(0, 60);
+
     if (usuario.estado !== EstadoUsuario.activo) {
       this.logger.warn(
-        `[SECURITY_AUDIT] Acceso denegado con Google: cuenta inactiva '${usuario.email ?? usuario.usuario}'.`,
+        `[SECURITY_AUDIT] Acceso denegado con Google: cuenta inactiva ID=${usuario.id_usuario} (${usuarioLog}).`,
       );
       throw new UnauthorizedException(
         'El usuario se encuentra inactivo en el sistema. Contacte a la administración.',
@@ -159,7 +163,7 @@ export class AuthService {
     }
 
     this.logger.log(
-      `[SECURITY_AUDIT] Inicio de sesión exitoso con Google: '${usuario.email ?? usuario.usuario}' (Rol: ${usuario.rol}, ID: ${usuario.id_usuario})`,
+      `[SECURITY_AUDIT] Inicio de sesión exitoso con Google: ID=${usuario.id_usuario} (${usuarioLog}, Rol: ${usuario.rol})`,
     );
 
     const jwtPayload: JwtPayload = {

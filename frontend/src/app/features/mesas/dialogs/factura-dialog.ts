@@ -44,7 +44,7 @@ export class FacturaDialogComponent {
   impresionTermica = inject(ImpresionTermicaService);
 
   fechaActual = new Date();
-  folioId = Math.floor(1000 + Math.random() * 9000);
+  folioId = 1000 + (Date.now() % 9000);
 
   // Preferencias de impresión térmica (80mm / 58mm)
   imprimirClienteAlCobrar = signal<boolean>(

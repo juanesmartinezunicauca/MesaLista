@@ -121,10 +121,12 @@ export class DomiciliosController {
   @ApiBearerAuth('JWT-auth')
   @ApiBody({ type: SaveRepartidorDto })
   @ApiResponse({ status: 200, description: 'Repartidor guardado correctamente.' })
+  @ApiResponse({ status: 201, description: 'Repartidor creado correctamente.' })
   @ApiResponse({ status: 400, description: 'Datos inválidos para el repartidor.' })
   @ApiResponse({ status: 401, description: 'No autenticado.' })
   @ApiResponse({ status: 403, description: 'Acceso denegado.' })
   @Post('repartidores')
+  @HttpCode(HttpStatus.OK)
   @Roles(RolUsuario.administrador, RolUsuario.cajero)
   guardarRepartidor(@Body() body: SaveRepartidorDto) {
     return this.domiciliosService.guardarRepartidor(body);

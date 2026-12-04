@@ -5,6 +5,7 @@ import { json, urlencoded } from 'express';
 import helmet from 'helmet';
 import { PrismaExceptionFilter } from './common/filters';
 import { esOrigenCorsPermitido } from './common/utils/contabilidad.util';
+import { enriquecerDocumentoOpenApi } from './common/utils/openapi-enrichment.util';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -177,7 +178,9 @@ async function bootstrap() {
     )
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = enriquecerDocumentoOpenApi(
+    SwaggerModule.createDocument(app, config),
+  );
   SwaggerModule.setup('api/docs', app, document, {
     customSiteTitle: 'MesaLista POS — Swagger Documentation (OpenAPI 3.0)',
     swaggerOptions: {

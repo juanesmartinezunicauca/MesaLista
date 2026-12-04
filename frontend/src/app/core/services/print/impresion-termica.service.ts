@@ -130,7 +130,14 @@ export class ImpresionTermicaService {
    */
   formatearPesos(valor: number): string {
     const entero = Math.round(Number(valor) || 0);
-    const abs = Math.abs(entero).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const digitos = String(Math.abs(entero));
+    let abs = '';
+    for (let i = 0; i < digitos.length; i++) {
+      if (i > 0 && (digitos.length - i) % 3 === 0) {
+        abs += '.';
+      }
+      abs += digitos[i];
+    }
     return entero < 0 ? `-$ ${abs}` : `$ ${abs}`;
   }
 
@@ -697,8 +704,6 @@ export class ImpresionTermicaService {
     iframe.style.opacity = '0.01';
     iframe.style.pointerEvents = 'none';
 
-    document.body.appendChild(iframe);
-
     const limpiar = () => {
       try {
         if (iframe.parentNode) {
@@ -709,34 +714,38 @@ export class ImpresionTermicaService {
       }
     };
 
-    const win = iframe.contentWindow;
-    const doc = iframe.contentDocument || win?.document;
-
-    if (!win || !doc) {
-      limpiar();
-      return;
-    }
-
-    doc.open();
-    doc.write(htmlDocumento);
-    doc.close();
-
     let impreso = false;
     const ejecutarImpresion = () => {
       if (impreso) return;
       impreso = true;
+      const win = iframe.contentWindow;
       try {
+        if (!win) {
+          throw new Error('Ventana de iframe no disponible');
+        }
+        if (typeof win.addEventListener === 'function') {
+          win.addEventListener('afterprint', () => setTimeout(limpiar, 300), { once: true });
+        }
         win.focus();
         win.print();
       } catch {
-        // Fallback: abrir ventana emergente si el navegador bloqueó print() en iframe
-        const popup = typeof window !== 'undefined' ? window.open('', '_blank', 'width=360,height=640') : null;
-        if (popup) {
-          popup.document.open();
-          popup.document.write(htmlDocumento);
-          popup.document.close();
-          popup.focus();
-          setTimeout(() => popup.print(), 150);
+        // Fallback: abrir Blob HTML en nueva ventana sin usar document.write
+        if (typeof window !== 'undefined' && typeof Blob !== 'undefined') {
+          const blobUrl = URL.createObjectURL(
+            new Blob([htmlDocumento], { type: 'text/html;charset=utf-8' }),
+          );
+          const popup = window.open(blobUrl, '_blank', 'width=360,height=640');
+          if (popup) {
+            popup.addEventListener(
+              'load',
+              () => {
+                popup.focus();
+                popup.print();
+              },
+              { once: true },
+            );
+          }
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
         }
       } finally {
         // Dar margen amplio (60s) para no destruir el iframe mientras el usuario elige impresora
@@ -744,10 +753,9 @@ export class ImpresionTermicaService {
       }
     };
 
-    if (typeof win.addEventListener === 'function') {
-      win.addEventListener('afterprint', () => setTimeout(limpiar, 300), { once: true });
-    }
-
-    setTimeout(ejecutarImpresion, 150);
+    iframe.onload = () => setTimeout(ejecutarImpresion, 80);
+    iframe.srcdoc = htmlDocumento;
+    document.body.appendChild(iframe);
+    setTimeout(ejecutarImpresion, 350);
   }
 }
