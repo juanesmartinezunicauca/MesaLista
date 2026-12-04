@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import * as crypto from 'node:crypto';
 import * as net from 'node:net';
 import * as tls from 'node:tls';
 
@@ -88,7 +89,7 @@ export class MailService {
         if (response.ok) {
           const resData: any = await response.json().catch(() => ({}));
           this.logger.log(
-            `[MAIL_SERVICE] ✅ Código de registro enviado exitosamente a '${emailNormalizado}' vía Brevo API (messageId: ${resData?.messageId || 'OK'}). (Correo NO persistido en BD).`,
+            `[MAIL_SERVICE] ✅ Código de registro enviado exitosamente vía Brevo API (messageId: ${this.sanitizarLog(resData?.messageId || 'OK')}). (Correo NO persistido en BD).`,
           );
           return {
             enviado: true,
@@ -99,7 +100,7 @@ export class MailService {
         } else {
           const errData = await response.text();
           this.logger.warn(
-            `[MAIL_SERVICE] Falló envío vía Brevo (${response.status}): ${errData}. Intentando siguiente transport...`,
+            `[MAIL_SERVICE] Falló envío vía Brevo (${response.status}): ${this.sanitizarLog(errData)}. Intentando siguiente transport...`,
           );
         }
       } catch (err: any) {
@@ -134,7 +135,7 @@ export class MailService {
 
         if (response.ok) {
           this.logger.log(
-            `[MAIL_SERVICE] ✅ Código de registro enviado exitosamente a '${emailNormalizado}' vía Resend. (Correo NO persistido en BD).`,
+            `[MAIL_SERVICE] ✅ Código de registro enviado exitosamente vía Resend. (Correo NO persistido en BD).`,
           );
           return {
             enviado: true,
@@ -145,7 +146,7 @@ export class MailService {
         } else {
           const errData = await response.text();
           this.logger.warn(
-            `[MAIL_SERVICE] Falló envío vía Resend (${response.status}): ${errData}. Pasando a simulación...`,
+            `[MAIL_SERVICE] Falló envío vía Resend (${response.status}): ${this.sanitizarLog(errData)}. Pasando a simulación...`,
           );
         }
       } catch (err: any) {
@@ -162,7 +163,7 @@ export class MailService {
       try {
         await this.enviarViaSmtpDirecto(emailNormalizado, asunto, contenidoHtml, contenidoTexto);
         this.logger.log(
-          `[MAIL_SERVICE] ✅ Código de registro enviado exitosamente a '${emailNormalizado}' vía SMTP (${smtpHost}). (Correo NO persistido en BD).`,
+          `[MAIL_SERVICE] ✅ Código de registro enviado exitosamente vía SMTP (${this.sanitizarLog(smtpHost)}). (Correo NO persistido en BD).`,
         );
         return {
           enviado: true,
@@ -173,24 +174,14 @@ export class MailService {
       } catch (err: any) {
         smtpError = err?.message || String(err);
         this.logger.error(
-          `[MAIL_SERVICE] ❌ No se pudo enviar por SMTP (${smtpHost}) a '${emailNormalizado}': ${smtpError}`,
+          `[MAIL_SERVICE] ❌ No se pudo enviar por SMTP (${this.sanitizarLog(smtpHost)}): ${this.sanitizarLog(smtpError)}`,
         );
       }
     }
 
-    // 3. Modo Simulado / Entorno de Desarrollo y Pruebas
-    // Registra en el log de auditoría el despacho enmascarando secretos
-    const codigoEnmascarado = datos.codigo ? `${datos.codigo.slice(0, 4)}****` : '****';
+    // 3. Modo Simulado / Entorno de Desarrollo y Pruebas (sin exponer PII ni códigos en logs)
     this.logger.log(
-      `------------------------------------------------------------------------\n` +
-      `[MAIL_SERVICE] ✉️ ESTADO DE DESPACHO DE CÓDIGO DE REGISTRO\n` +
-      `  • Destinatario:   ${emailNormalizado}\n` +
-      `  • Colaborador:    ${datos.nombre} (Rol: ${datos.rol})\n` +
-      `  • Código:         ${codigoEnmascarado}\n` +
-      `  • Estado:         ${smtpError ? 'Falló envío SMTP' : 'No enviado / Simulado (servidor SMTP no configurado)'}\n` +
-      `  • Host SMTP:      ${smtpHost || 'No configurado'}\n` +
-      `  • Error SMTP:     ${smtpError || (!smtpHost ? 'SMTP_HOST/USER no configurado en entorno' : 'Ninguno')}\n` +
-      `------------------------------------------------------------------------`,
+      `[MAIL_SERVICE] Despacho de invitación en modo simulado (Rol: ${this.sanitizarLog(datos.rol)}, Estado: ${smtpError ? 'fallo_smtp' : 'smtp_no_configurado'}).`,
     );
 
     return {
@@ -205,6 +196,12 @@ export class MailService {
           ? 'El servidor no tiene configuradas las credenciales SMTP en sus variables de entorno.'
           : `Código generado para ${emailNormalizado} (modo simulación).`,
     };
+  }
+
+  private sanitizarLog(valor: unknown): string {
+    return String(valor ?? '')
+      .replace(/[\r\n\t]+/g, ' ')
+      .slice(0, 160);
   }
 
   /**
@@ -225,6 +222,8 @@ export class MailService {
   private generarPlantillaHtml(datos: EnviarCodigoOptions, enlaceActivacion: string): string {
     const nombreEscapado = this.escaparHtml(datos.nombre);
     const rolFormateado = this.escaparHtml(datos.rol).toUpperCase();
+    const codigoEscapado = this.escaparHtml(datos.codigo);
+    const enlaceEscapado = this.escaparHtml(enlaceActivacion);
     return `
 <!DOCTYPE html>
 <html lang="es">
@@ -367,12 +366,12 @@ export class MailService {
 
         <div class="code-container">
           <div class="code-label">Tu Código de Registro Temporal</div>
-          <div class="code-value">${datos.codigo}</div>
+          <div class="code-value">${codigoEscapado}</div>
         </div>
 
         <!-- Botón de Activación Directa en 1 Clic -->
         <div style="text-align: center; margin: 28px 0 24px;">
-          <a href="${enlaceActivacion}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #ff6b35; background-image: linear-gradient(135deg, #ff6b35 0%, #ea580c 100%); color: #ffffff !important; text-decoration: none; font-size: 16px; font-weight: 700; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 14px rgba(255, 107, 53, 0.4); letter-spacing: 0.3px;">
+          <a href="${enlaceEscapado}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #ff6b35; background-image: linear-gradient(135deg, #ff6b35 0%, #ea580c 100%); color: #ffffff !important; text-decoration: none; font-size: 16px; font-weight: 700; padding: 14px 28px; border-radius: 12px; box-shadow: 0 4px 14px rgba(255, 107, 53, 0.4); letter-spacing: 0.3px;">
             🚀 Ir a MesaLista y Activar Mi Cuenta
           </a>
           <p style="margin: 10px 0 0; font-size: 12px; color: #94a3b8;">
@@ -384,7 +383,7 @@ export class MailService {
           <h3>📌 Instrucciones para ingresar:</h3>
           <ol>
             <li>Haz clic en el botón superior <strong>"Ir a MesaLista y Activar Mi Cuenta"</strong>.</li>
-            <li>La pantalla se abrirá automáticamente en la pestaña <strong>"Nuevo Empleado"</strong> con tu código <strong>${datos.codigo}</strong> precargado.</li>
+            <li>La pantalla se abrirá automáticamente en la pestaña <strong>"Nuevo Empleado"</strong> con tu código <strong>${codigoEscapado}</strong> precargado.</li>
             <li>Presiona <strong>"Continuar con Google"</strong> e inicia sesión con tu cuenta personal de Google.</li>
             <li>¡Listo! Tu cuenta quedará vinculada automáticamente a tu cargo y el código se consumirá.</li>
           </ol>
@@ -607,7 +606,7 @@ Este correo electrónico se utilizó únicamente para la entrega de este mensaje
           } else if (step === 7 && code === 354) {
             step = 8;
             const boundary = `----=_Part_${Date.now()}`;
-            const messageId = `<${Date.now()}.${Math.random().toString(36).substring(2)}@${host || 'mesalista.local'}>`;
+            const messageId = `<${Date.now()}.${crypto.randomBytes(8).toString('hex')}@${host || 'mesalista.local'}>`;
             const dateHeader = new Date().toUTCString();
             // RFC 5321 §4.5.2 dot-stuffing: duplicar punto al inicio de línea
             const safeText = texto

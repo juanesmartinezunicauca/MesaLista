@@ -15,5 +15,12 @@
   "devDependencies": {
     "artillery": "^2.0.34",
     "lighthouse": "^13.6.0"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "csv-parse": "^7.0.3",
+    "fast-xml-parser": "^5.12.1",
+    "minimatch": "^11.0.10",
+    "ws": "^8.23.1"
   }
 }

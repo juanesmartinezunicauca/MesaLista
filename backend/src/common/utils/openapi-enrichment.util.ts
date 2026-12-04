@@ -1,18 +1,17 @@
-import type { OpenAPIObject } from '@nestjs/swagger';
+import { OpenAPIObject } from '@nestjs/swagger';
 
-const METODOS_HTTP = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head'] as const;
+const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head'] as const;
 
-const SCHEMA_JSON_FLEXIBLE = {
-  oneOf: [
-    { type: 'object', additionalProperties: true },
-    { type: 'array', items: {} },
-    { type: 'string' },
-    { type: 'number' },
-    { type: 'boolean' },
-  ],
-};
+const STANDARD_ERROR_RESPONSES: ReadonlyArray<readonly [string, string]> = [
+  ['400', 'Solicitud inválida, error de validación o parámetros fuera de rango.'],
+  ['401', 'No autenticado o token JWT inválido/expirado.'],
+  ['403', 'Acceso denegado por permisos insuficientes (RBAC).'],
+  ['404', 'Recurso solicitado no encontrado.'],
+  ['409', 'Conflicto de estado, unicidad o concurrencia transaccional.'],
+  ['429', 'Límite de peticiones excedido (rate limiting).'],
+];
 
-const SCHEMA_ERROR_HTTP = {
+const ERROR_JSON_SCHEMA = {
   type: 'object',
   properties: {
     statusCode: { type: 'integer' },
@@ -27,19 +26,12 @@ const SCHEMA_ERROR_HTTP = {
   additionalProperties: true,
 };
 
-const RESPUESTAS_ESTANDAR_ERROR: ReadonlyArray<{ status: string; description: string }> = [
-  { status: '400', description: 'Solicitud inválida o error de validación de parámetros/esquema.' },
-  { status: '401', description: 'No autenticado o token JWT inválido/expirado.' },
-  { status: '403', description: 'Acceso denegado por falta de permisos o rol insuficiente.' },
-  { status: '404', description: 'Recurso no encontrado.' },
-  { status: '409', description: 'Conflicto de estado, unicidad o concurrencia transaccional.' },
-  { status: '429', description: 'Demasiadas peticiones (límite de tasa excedido).' },
-];
-
 /**
- * Normaliza y enriquece el documento OpenAPI 3.0 generado por SwaggerModule para evitar
- * discrepancias CWE-573 (respuestas JSON reales marcadas como vacías o códigos HTTP estándar
- * omitidos como 400, 409, 429 o 201 en operaciones POST).
+ * Enriquece el documento OpenAPI 3.0 generado por SwaggerModule para garantizar
+ * conformidad estricta con herramientas de fuzzing (Mayhem / Schemathesis, CWE-573):
+ * 1. Toda respuesta no vacía (distinta de 204/304) declara `content: application/json` con schema válido.
+ * 2. Toda operación documenta códigos de error globales posibles (400, 401, 403, 404, 409, 429).
+ * 3. Las operaciones POST garantizan declaración de 201 cuando NestJS responde 201 por defecto.
  */
 export function enriquecerDocumentoOpenApi(document: OpenAPIObject): OpenAPIObject {
   const paths = document.paths || {};
@@ -47,37 +39,59 @@ export function enriquecerDocumentoOpenApi(document: OpenAPIObject): OpenAPIObje
   for (const pathItem of Object.values(paths)) {
     if (!pathItem || typeof pathItem !== 'object') continue;
 
-    for (const metodo of METODOS_HTTP) {
-      const operacion = (pathItem as Record<string, any>)[metodo];
-      if (!operacion || typeof operacion !== 'object') continue;
+    for (const method of HTTP_METHODS) {
+      const operation = (pathItem as Record<string, any>)[method];
+      if (!operation || typeof operation !== 'object') continue;
 
-      operacion.responses = operacion.responses || {};
-      const responses: Record<string, any> = operacion.responses;
+      if (!operation.responses || typeof operation.responses !== 'object') {
+        operation.responses = {};
+      }
 
-      // En NestJS, los endpoints @Post() devuelven 201 Created por defecto salvo @HttpCode(200)
-      if (metodo === 'post' && responses['200'] && !responses['201']) {
+      const responses = operation.responses as Record<string, any>;
+
+      // NestJS responde 201 Created por defecto en @Post si no se fija @HttpCode(200)
+      if (method === 'post' && responses['200'] && !responses['201']) {
         responses['201'] = {
-          description: responses['200'].description || 'Recurso creado o procesado exitosamente.',
+          description: responses['200'].description || 'Recurso creado exitosamente.',
+          content: {
+            'application/json': {
+              schema: {},
+            },
+          },
         };
       }
 
-      // Asegurar códigos de error estándar emitidos por pipes, guards, filtros Prisma y throttler
-      for (const { status, description } of RESPUESTAS_ESTANDAR_ERROR) {
-        if (!responses[status]) {
-          responses[status] = { description };
+      // Declarar respuestas estándar que pueden emitir ValidationPipe, Guards, PrismaExceptionFilter y ThrottlerGuard
+      for (const [statusCode, description] of STANDARD_ERROR_RESPONSES) {
+        if (!responses[statusCode]) {
+          responses[statusCode] = {
+            description,
+            content: {
+              'application/json': {
+                schema: ERROR_JSON_SCHEMA,
+              },
+            },
+          };
         }
       }
 
-      // Garantizar esquema JSON en toda respuesta no-204 que carezca de content
-      for (const [status, resp] of Object.entries(responses)) {
-        if (!resp || typeof resp !== 'object' || status === '204') continue;
-        if (!resp.content) {
-          const esError = status.startsWith('4') || status.startsWith('5');
-          resp.content = {
+      // Asegurar que ninguna respuesta (salvo 204/304) quede sin `content` (evita CWE-573 "empty response specified")
+      for (const [statusCode, responseObj] of Object.entries(responses)) {
+        if (statusCode === '204' || statusCode === '304') continue;
+        if (!responseObj || typeof responseObj !== 'object' || '$ref' in responseObj) continue;
+
+        if (!responseObj.content || Object.keys(responseObj.content).length === 0) {
+          const esError = statusCode.startsWith('4') || statusCode.startsWith('5');
+          responseObj.content = {
             'application/json': {
-              schema: esError ? SCHEMA_ERROR_HTTP : SCHEMA_JSON_FLEXIBLE,
+              schema: esError ? ERROR_JSON_SCHEMA : {},
             },
           };
+        } else if (
+          responseObj.content['application/json'] &&
+          !responseObj.content['application/json'].schema
+        ) {
+          responseObj.content['application/json'].schema = {};
         }
       }
     }

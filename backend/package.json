@@ -79,5 +79,13 @@
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "deepmerge-ts": "^8.0.2",
+    "effect": "^3.22.6",
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10",
+    "terser": "^5.51.4"
   }
 }

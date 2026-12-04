@@ -1,0 +1,13 @@
+name: "MesaLista CodeQL Config"
+
+# Excluir artefactos generados (reportes HTML/JS minificados de Jest, Lighthouse y ZAP)
+# para analizar únicamente código fuente propio del proyecto.
+paths-ignore:
+  - backend/reports/**
+  - backend/coverage/**
+  - backend/dist/**
+  - frontend/public/reports/**
+  - frontend/public/reportes/**
+  - frontend/dist/**
+  - performance/reports/**
+  - reports/**

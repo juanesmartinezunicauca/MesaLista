@@ -263,10 +263,15 @@ export class ProductoFormComponent implements OnInit {
     );
     if (yaExiste) return;
 
+    const sufijo =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().slice(0, 8)
+        : String(this.ingredientes().length + 1);
+
     this.ingredientes.update((list) => [
       ...list,
       {
-        id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        id: `${Date.now()}_${sufijo}`,
         nombre: limpio,
         activo: true,
       },

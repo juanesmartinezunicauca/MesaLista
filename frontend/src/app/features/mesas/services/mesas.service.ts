@@ -303,8 +303,13 @@ export class MesasService {
       list.map((m) => {
         if (m.id_mesa !== id_mesa) return m;
 
+        const idSufijo =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID().slice(0, 8)
+            : String(m.borrador_local.length + 1);
+
         const nuevoItem: ItemPedido = {
-          id_item: `item-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          id_item: `item-${Date.now()}-${idSufijo}`,
           id_producto: producto.id_producto,
           nombre: producto.nombre,
           categoria: producto.categoria,

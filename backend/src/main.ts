@@ -178,7 +178,9 @@ async function bootstrap() {
     )
     .build();
 
-  const document = enriquecerDocumentoOpenApi(SwaggerModule.createDocument(app, config));
+  const document = enriquecerDocumentoOpenApi(
+    SwaggerModule.createDocument(app, config),
+  );
   SwaggerModule.setup('api/docs', app, document, {
     customSiteTitle: 'MesaLista POS — Swagger Documentation (OpenAPI 3.0)',
     swaggerOptions: {

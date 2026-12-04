@@ -40,8 +40,12 @@ export class RolesGuard implements CanActivate {
     const tieneRolPermitido = requiredRoles.includes(user.rol);
 
     if (!tieneRolPermitido) {
+      const actorSeguro = String(user?.usuario || user?.id_usuario || 'desconocido')
+        .replace(/[\r\n\t]+/g, ' ')
+        .slice(0, 60);
+      const rolSeguro = String(user.rol).replace(/[\r\n\t]+/g, ' ').slice(0, 30);
       this.logger.warn(
-        `[SECURITY_AUDIT] Acceso denegado: Usuario '${user?.usuario || user?.id_usuario}' (Rol: ${user.rol}) intentó acceder a recurso que requiere: [${requiredRoles.join(', ')}].`,
+        `[SECURITY_AUDIT] Acceso denegado: Usuario '${actorSeguro}' (Rol: ${rolSeguro}) intentó acceder a recurso que requiere: [${requiredRoles.join(', ')}].`,
       );
       throw new ForbiddenException(
         `Acceso denegado: el rol '${user.rol}' no tiene permisos para acceder a este recurso.`,
