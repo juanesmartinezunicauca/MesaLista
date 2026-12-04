@@ -1,5 +1,7 @@
 # 🚀 Guía de Despliegue 100% Gratuito y Permanente: MesaLista POS
 
+> **Documentación ampliada:** Para el manual completo que incluye despliegue con **Docker Compose**, entorno **local**, **impresión térmica (80 mm / 58 mm y ESC/POS)**, **Render Blueprint (`render.yaml`)** y verificación post-despliegue, consulta el [**Manual de Despliegue**](./docs/manual-despliegue.md).
+
 Esta arquitectura utiliza exclusivamente planes **Hobby / Free Tier permanentes** (sin pruebas que caduquen a los 30 días ni cobros obligatorios):
 
 | Componente | Plataforma | Capacidad Gratuita Permanente | Costo |
@@ -54,10 +56,10 @@ Esta arquitectura utiliza exclusivamente planes **Hobby / Free Tier permanentes*
 2. Conecta tu repositorio `MesaLista` y configura:
    - **Name**: `mesalista-backend`
    - **Region**: la misma que Neon (ej. *Ohio - US East*)
-   - **Branch**: `main` (o la rama de despliegue acordada)
+   - **Branch**: `develop` (o la rama de despliegue acordada)
    - **Root Directory**: `backend`
    - **Runtime**: `Node`
-   - **Build Command**: `npm install && npx prisma generate && npm run build`
+   - **Build Command**: `npm install && npx prisma generate && npx prisma db push --accept-data-loss && npm run build`
    - **Start Command**: `npm run start:prod`
    - **Instance Type**: **Free** (\$0/mes)
 3. Configura las **Environment Variables** (validadas al arranque por Joi en `AppModule`):

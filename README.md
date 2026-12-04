@@ -55,7 +55,8 @@ Todos los documentos, especificaciones e informes de aseguramiento de calidad es
 | **Matriz de Cumplimiento OWASP** | **OWASP Top 10 (2025)** | [Ver `OWASP_COMPLIANCE.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/OWASP_COMPLIANCE.md) |
 | **Informe Técnico de Pruebas Fuzzy** | **Fuzzing & Resiliencia (`fast-check`)** | [Ver `INFORME_TECNICO_FUZZY.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/INFORME_TECNICO_FUZZY.md) |
 | **Informe DAST OWASP ZAP + CVSS v3.1** | **OWASP ZAP / CVSS v3.1** | [Ver `reports/INFORME_CVSS_OWASP_ZAP.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/reports/INFORME_CVSS_OWASP_ZAP.md) |
-| **Guía de Despliegue Cloud** | **Neon + Render + Vercel** | [Ver `GUIA_DESPLIEGUE.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/GUIA_DESPLIEGUE.md) |
+| **Manual de Despliegue** | **Neon + Render + Vercel · Docker · Local** | [Ver `docs/manual-despliegue.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/docs/manual-despliegue.md) |
+| **Guía Rápida de Despliegue Cloud** | **Referencia Base Cloud** | [Ver `GUIA_DESPLIEGUE.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/GUIA_DESPLIEGUE.md) |
 | **Guía de Auditoría SonarQube** | **SAST / Deuda Técnica** | [Ver `GUIA_SONARQUBE.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/GUIA_SONARQUBE.md) |
 | **Guía de Escaneo OWASP ZAP** | **DAST Seguridad Dinámica** | [Ver `GUIA_OWASP_ZAP.md`](https://github.com/juanesmartinezunicauca/MesaLista/blob/develop/GUIA_OWASP_ZAP.md) |
 
@@ -329,7 +330,7 @@ curl -X POST https://mesalista-p0pf.onrender.com/api/v1/facturas \
 ## 🧪 10. Pruebas y Aseguramiento de Calidad
 
 - **Backend (Jest 30):** 28/28 suites · **318/318 pruebas aprobadas** (70.40% sentencias · 71.24% líneas · OWASP 25/25 · Fuzzy 34/34).
-- **Frontend (Vitest 4):** 18/18 archivos · **114/114 pruebas aprobadas**.
+- **Frontend (Vitest 4):** 21/21 archivos · **133/133 pruebas aprobadas**.
 - **CI/CD en GitHub Actions:** [Ver ejecuciones en vivo](https://github.com/juanesmartinezunicauca/MesaLista/actions).
 
 ```bash

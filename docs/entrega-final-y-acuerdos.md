@@ -64,7 +64,8 @@ Se entrega el 100% de los módulos comprometidos en operación integrada:
 | **Guía General del Repositorio** | [`README.md`](../README.md) | ✅ Actualizado |
 | **Arquitectura de Software (Arc42 v8.2)** | [`docs/arquitectura/arc42.md`](./arquitectura/arc42.md) | ✅ Actualizado |
 | **Manual Técnico y de Usuario (IEEE 1063)** | [`docs/manual-tecnico-usuario.md`](./manual-tecnico-usuario.md) | ✅ Actualizado |
-| **Guía de Despliegue Cloud (Neon/Render/Vercel)** | [`GUIA_DESPLIEGUE.md`](../GUIA_DESPLIEGUE.md) | ✅ Actualizado |
+| **Manual de Despliegue (Cloud, Docker y Local)** | [`docs/manual-despliegue.md`](./manual-despliegue.md) | ✅ Actualizado |
+| **Guía Rápida de Despliegue Cloud (Neon/Render/Vercel)** | [`GUIA_DESPLIEGUE.md`](../GUIA_DESPLIEGUE.md) | ✅ Actualizado |
 | **Matriz de Cumplimiento OWASP Top 10:2025** | [`OWASP_COMPLIANCE.md`](../OWASP_COMPLIANCE.md) | ✅ Actualizado |
 | **Reporte HTML Pruebas OWASP** | [`backend/reports/owasp-compliance/reporte-owasp-top10.html`](../backend/reports/owasp-compliance/reporte-owasp-top10.html) | ✅ Regenerado (25/25) |
 | **Informe Técnico de Pruebas Fuzzy** | [`INFORME_TECNICO_FUZZY.md`](../INFORME_TECNICO_FUZZY.md) | ✅ Actualizado |
